@@ -175,7 +175,7 @@ python baseline.py          # train으로 학습, val과 test에서 평가. 예�
 
 | 파일 | 내용 |
 |---|---|
-| `prepare.py` | 71818 라벨(JSON 또는 zip) → `data/train.jsonl`, `val.jsonl`, `test.jsonl`, `stats.json` |
+| `prepare.py` | AIHUB 라벨(JSON 또는 zip) → `data/train.jsonl`, `val.jsonl`, `test.jsonl`, `stats.json` |
 | `evaluate.py` | 예측 CSV 채점 (`qwk`, `mse`, `exact`, `human`) |
 | `baseline.py` | 기준선 세 가지 학습·평가, 예측 저장 |
 | `requirements.txt` | numpy, pandas, scikit-learn (`prepare.py`는 표준 라이브러리만 사용) |
