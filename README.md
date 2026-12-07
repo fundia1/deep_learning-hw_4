@@ -38,21 +38,21 @@ AI Hub는 데이터를 **Training**(32,006편)과 **Validation**(4,000편) 두 �
 4. **중복 제거.** `train`에 `val`·`test`와 본문이 똑같은 글이 있으면 `train`에서 뺍니다.
 
 ```
-AI Hub Training (32,006)    ─┬─ 지시문 54개 ─┬─ 90% → train  (약 25,900)
-                             │               └─ 10% → val    (약 2,900)
-                             └─ 지시문 6개  ──────────→ 사용 안 함 (약 3,200)
+AI Hub Training (32,006)    ─┬─ 지시문 54개 ─┬─ 90% → train  (25,570)
+                             │               └─ 10% → val    (2,841)
+                             └─ 지시문 6개  ──────────→ 사용 안 함 (3,595)
 
-AI Hub Validation (4,000)   ─┬─ 지시문 54개 ──────────→ test, unseen=false (약 3,600)
-                             └─ 지시문 6개  ──────────→ test, unseen=true  (약 400)
+AI Hub Validation (4,000)   ─┬─ 지시문 54개 ──────────→ test, unseen=false (3,550)
+                             └─ 지시문 6개  ──────────→ test, unseen=true  (450)
 ```
 
-| 파일 | 지시문 | 용도 |
-|---|---|---|
-| `data/train.jsonl` | 54개 | 학습 |
-| `data/val.jsonl` | 54개 (train과 같은 지시문) | 모델·하이퍼파라미터 선택 |
-| `data/test.jsonl` | 60개 (54개 학습한 지시문 + 6개 처음 보는 지시문) | 최종 평가 |
+| 파일 | 편수 | 지시문 | 용도 |
+|---|---|---|---|
+| `data/train.jsonl` | 25,570 | 54개 | 학습 |
+| `data/val.jsonl` | 2,841 | 54개 (train과 같은 지시문) | 모델·하이퍼파라미터 선택 |
+| `data/test.jsonl` | 4,000 | 60개 (학습한 지시문 3,550편 + 처음 보는 지시문 450편) | 최종 평가 |
 
-- 개수는 대략이며, 정확한 값은 `data/stats.json`에 기록됩니다(분할별 개수, 점수 분포, 채점자 간 일치도, 따로 뺀 지시문 id).
+- `data/stats.json`에 분할별 개수, 점수 분포, 채점자 간 일치도, 따로 뺀 지시문 id가 기록됩니다.
 - 같은 seed(기본 42)로 실행하면 누구나 같은 분할을 얻습니다. seed를 바꾸지 마세요.
 - `test`에도 정답이 들어 있지만 **학습이나 모델 선택에 쓰면 안 됩니다.** 모델을 다 정한 뒤 최종 성능을 보고할 때 한 번만 씁니다.
 
@@ -136,12 +136,14 @@ python baseline.py          # train으로 학습, val과 test에서 평가. 예�
 | `surface` | 표면 특징 6개(글자 수, 문장 수, 문장당 글자 수, 어절 다양도, 반복 문장 비율, 숫자 개수) + Ridge |
 | `tfidf` | 문자 1–3-gram TF-IDF + Ridge, 특성마다 따로 |
 
-| 분할 | 모델 | `expression_2` qwk | `content_2` qwk |
-|---|---|---|---|
-| test (all) | constant / surface / tfidf | | |
-| test (seen) | constant / surface / tfidf | | |
-| test (unseen) | constant / surface / tfidf | | |
-| | 채점자 간 (`human`) | | |
+`test`의 `qwk` (all / seen / unseen):
+
+| 모델 | `expression_2` | `content_2` |
+|---|---|---|
+| constant | 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.000 |
+| surface | 0.039 / 0.042 / 0.008 | 0.002 / 0.001 / 0.003 |
+| tfidf | 0.481 / 0.504 / 0.288 | 0.254 / 0.273 / 0.061 |
+| 채점자 간 (`human`) | 0.945 / 0.949 / 0.915 | 0.575 / 0.577 / 0.550 |
 
 ## 5. 보고서와 평가 기준
 
