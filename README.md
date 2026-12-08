@@ -181,3 +181,23 @@ python baseline.py          # train으로 학습, val과 test에서 평가. 예�
 | `evaluate.py` | 예측 CSV 채점 (`qwk`, `mse`, `exact`, `human`) |
 | `baseline.py` | 기준선 세 가지 학습·평가, 예측 저장 |
 | `requirements.txt` | numpy, pandas, scikit-learn (`prepare.py`는 표준 라이브러리만 사용) |
+
+## 7. 추가 실험 및 그래프
+
+`experiment.py`는 문자/단어 TF-IDF와 손 특징 조합을 `train`으로 학습하고 `val`에서 특성별 후보를 선택한 뒤, 선택된 모델의 `test` 예측을 평가한다.
+
+```bash
+python experiment.py
+python experiment.py --mlp
+python evaluate.py --pred runs/experiments/selected_test.csv --gold data/test.jsonl --ci 1000
+```
+
+`--mlp` 옵션은 손 특징에 대해 NumPy로 직접 구현한 1-hidden-layer MLP도 후보로 포함한다. TensorFlow 또는 PyTorch는 사용하지 않는다.
+
+`plot_results.py`는 Validation 후보 비교, 전체 모델의 Test QWK 비교, Seen/Unseen 비교, 모델별 MSE 비교 그래프를 생성한다.
+
+```bash
+python plot_results.py
+```
+
+생성되는 그래프는 `runs/plots/`에 저장된다.
