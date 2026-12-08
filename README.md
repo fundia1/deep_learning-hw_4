@@ -181,37 +181,3 @@ python baseline.py          # train으로 학습, val과 test에서 평가. 예�
 | `evaluate.py` | 예측 CSV 채점 (`qwk`, `mse`, `exact`, `human`) |
 | `baseline.py` | 기준선 세 가지 학습·평가, 예측 저장 |
 | `requirements.txt` | numpy, pandas, scikit-learn (`prepare.py`는 표준 라이브러리만 사용) |
-
-## 7. 추가 실험 (`experiment.py`)
-
-선택한 질문은 다음 두 가지입니다.
-
-1. 어법 적절성에서 문자 단위 특징과 단어 단위 특징 중 무엇이 도움이 되는가?
-2. 설명 구체성에서 반복 문장/단어 비율, 숫자, 지시문 키워드 겹침 같은 손으로 만든 특징이 도움이 되는가?
-
-실험 후보는 손 특징, 문자 1–3그램 TF-IDF, 단어 1–2그램 TF-IDF, 각 TF-IDF와 손 특징의 결합입니다. 모든 후보는 Ridge 회귀로 학습하며 특성마다 따로 학습합니다. 선택사항으로 NumPy만 사용한 1-hidden-layer MLP도 비교할 수 있습니다.
-
-```bash
-python experiment.py
-python experiment.py --mlp
-python evaluate.py --pred runs/experiments/selected_test.csv --gold data/test.jsonl --ci 1000
-```
-
-모델 선택은 `val`의 전체 성능만 사용합니다. 선택된 모델은 `test`에서 한 번만 평가합니다.
-
-현재 실험에서 `val` 기준 선택된 모델은 `expression_2`가 문자 1–3그램과 손 특징 결합, `content_2`가 단어 1–2그램과 손 특징 결합입니다. 최종 `test` 결과는 다음과 같습니다.
-
-| 특성 | subset | qwk | 95% CI | mse | human |
-|---|---|---:|---:|---:|---:|
-| expression_2 | all | 0.504 | [0.482, 0.524] | 0.702 | 0.945 |
-| expression_2 | seen | 0.520 | [0.497, 0.540] | 0.683 | 0.949 |
-| expression_2 | unseen | 0.365 | [0.300, 0.430] | 0.858 | 0.915 |
-| content_2 | all | 0.299 | [0.278, 0.321] | 0.516 | 0.575 |
-| content_2 | seen | 0.316 | [0.294, 0.338] | 0.506 | 0.577 |
-| content_2 | unseen | 0.127 | [0.061, 0.195] | 0.599 | 0.550 |
-
-해석 관점:
-
-- 어법은 문자 TF-IDF가 단어 TF-IDF보다 강하며, 손 특징 결합이 기준선보다 `val`과 `test` 모두 개선했습니다.
-- 구체성은 단어 TF-IDF와 손 특징 결합이 손 특징 단독보다 명확히 높지만, 채점자 간 상한보다 여전히 낮습니다.
-- 모델의 unseen 성능은 두 특성 모두 seen보다 낮으며, 특히 `content_2`에서는 성능 하락 폭이 큽니다.
